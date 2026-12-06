@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Success Vocabulary — Matching</title>
+<style>
+  :root{
+    --g-900:#1b2a4a;
+    --g-700:#26385e;
+    --g-500:#3fa796;
+    --g-100:#e7f5f2;
+    --paper:#ffffff;
+    --coin:#d9a566;
+    --coin-deep:#b8863e;
+    --correct:#1f7a6a;
+    --error:#c0503f;
+    --ink:#16213a;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",Verdana,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,var(--g-900) 0%,var(--g-700) 45%,var(--g-500) 100%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:24px 14px 60px;
+  }
+  .wrap{ max-width:720px; margin:0 auto; }
+  .card{
+    background:var(--paper);
+    border-radius:18px;
+    padding:28px 24px;
+    box-shadow:0 20px 50px rgba(5,12,25,0.35);
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:var(--g-500);
+    background:var(--g-100);
+    padding:4px 10px;
+    border-radius:100px;
+    margin-bottom:10px;
+  }
+  h1{ font-size:1.5rem; line-height:1.25; margin:0 0 6px; color:var(--g-900); }
+  p.sub{ margin:0 0 18px; color:#4c5c74; font-size:0.95rem; line-height:1.5; }
+  .cloud-divider{
+    display:flex; align-items:center; gap:8px; margin:22px 0 18px;
+    color:var(--g-500); font-size:0.8rem; font-weight:700;
+    letter-spacing:0.06em; text-transform:uppercase;
+  }
+  .cloud-divider::before,.cloud-divider::after{
+    content:""; flex:1; height:1px; background:#dce6f0;
+  }
+  button{ font-family:inherit; cursor:pointer; border:none; }
+  .btn-primary{
+    background:var(--coin); color:#2b1a03; font-weight:700; font-size:1rem;
+    padding:13px 22px; border-radius:12px; width:100%; margin-top:18px;
+    transition:transform .12s ease, background .15s ease;
+    box-shadow:0 8px 18px rgba(184,134,62,0.35);
+  }
+  .btn-primary:hover{ background:var(--coin-deep); }
+  .btn-primary:active{ transform:scale(0.98); }
+  .btn-secondary{
+    background:transparent; border:2px solid var(--g-500); color:var(--g-500);
+    font-weight:700; font-size:0.9rem; padding:10px 18px; border-radius:12px;
+    width:100%; margin-top:10px;
+  }
+  .btn-secondary:hover{ background:var(--g-100); }
+  .hidden{ display:none !important; }
+  .err-msg{ color:var(--error); font-size:0.85rem; margin-top:6px; font-weight:600; }
+
+  /* ---------- Name gate ---------- */
+  #gateOverlay{
+    position:fixed; inset:0; background:rgba(10,16,32,0.92);
+    display:flex; align-items:center; justify-content:center; z-index:9999; padding:24px;
+  }
+  #gateOverlay .gate-card{
+    background:#fff; border-radius:16px; padding:32px 26px; max-width:360px;
+    width:100%; text-align:center;
+  }
+  #gateOverlay h2{ font-size:1.35rem; margin:0 0 8px; color:var(--g-900); }
+  #gateOverlay p{ font-size:0.85rem; color:#666; margin:0 0 18px; line-height:1.4; }
+  #gateOverlay input[type=text]{
+    width:100%; padding:12px 14px; border-radius:10px; border:2px solid var(--g-100);
+    background:var(--g-100); font-size:1rem; font-family:inherit; color:var(--ink);
+    outline:none; margin-bottom:6px;
+  }
+  #gateOverlay input[type=text]:focus{ border-color:var(--g-500); background:#fff; }
+
+  /* ---------- Word bank ---------- */
+  .wordbank{
+    display:flex; flex-wrap:wrap; gap:8px; padding:14px;
+    background:var(--g-100); border-radius:12px; margin-bottom:6px;
+  }
+  .wb-item{
+    background:var(--paper); border:1.5px solid var(--g-500); color:var(--g-900);
+    font-weight:600; font-size:0.85rem; padding:6px 12px; border-radius:100px;
+  }
+
+  /* ---------- Story ---------- */
+  .story{ font-size:1.02rem; line-height:2.1; color:var(--ink); white-space:pre-line; }
+  .blank-input{
+    width:265px; max-width:100%; padding:5px 8px; font-size:0.95rem; font-family:inherit;
+    text-align:center; border:none; border-bottom:2.5px solid var(--g-500);
+    background:var(--g-100); border-radius:6px 6px 0 0; color:var(--g-900); font-weight:700;
+  }
+  .blank-input:focus{ outline:none; background:#dbf0eb; }
+  .blank-input.correct{ border-bottom-color:var(--correct); background:#e2f4ef; color:#155c50; }
+  .blank-input.incorrect{ border-bottom-color:var(--error); background:#fbeae7; color:#8a3527; }
+
+  /* ---------- Results ---------- */
+  .score-circle{
+    width:132px; height:132px; border-radius:50%; background:var(--g-100);
+    border:6px solid var(--coin); display:flex; align-items:center; justify-content:center;
+    flex-direction:column; margin:6px auto 18px;
+  }
+  .score-circle .big{ font-size:2.1rem; font-weight:800; color:var(--g-900); line-height:1; }
+  .score-circle .small{
+    font-size:0.72rem; color:#516180; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; margin-top:2px;
+  }
+  .review-list{ list-style:none; margin:0; padding:0; }
+  .review-list li{
+    padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:0.9rem;
+    display:flex; justify-content:space-between; gap:10px; align-items:center;
+  }
+  .review-list li.ok{ background:#e2f4ef; color:#155c50; }
+  .review-list li.no{ background:#fbeae7; color:#8a3527; }
+  .review-list .num{ font-weight:700; opacity:0.65; margin-right:6px; }
+  .review-list .answer{ font-weight:700; }
+  .status-msg{ text-align:center; font-size:0.85rem; color:#516180; margin-top:14px; }
+  #submitStatus.ok-status{ color:var(--correct); font-weight:700; }
+  footer.credit{ text-align:center; color:#dce6f0; font-size:0.72rem; margin-top:16px; }
+
+  #gateOverlay .gate-card{ max-height:92vh; overflow:auto; }
+  .gate-label{ font-size:0.72rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#6b7686; margin:6px 0; }
+  .mode-row{ display:flex; gap:6px; margin:0 0 14px; flex-wrap:wrap; justify-content:center; }
+  .mode-btn{ background:#fff; border:2px solid #dce6f0; color:var(--g-900); font-weight:700; font-size:0.8rem; padding:8px 12px; border-radius:100px; }
+  .mode-btn.sel{ border-color:var(--coin); background:#fbf1e1; }
+  .hud{ display:flex; justify-content:space-between; gap:8px; font-size:0.82rem; font-weight:700; color:#516180; margin:6px 0 12px; }
+  /* matching */
+  .match-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .m-col{ display:flex; flex-direction:column; gap:8px; }
+  .m-btn{ text-align:left; background:#fff; border:2px solid #dce6f0; border-radius:12px; padding:10px; font-size:0.8rem; line-height:1.3; color:var(--ink); min-height:54px; width:100%; }
+  .m-btn.term{ font-weight:700; color:var(--g-900); }
+  .m-btn.sel{ border-color:var(--coin); background:#fbf1e1; }
+  .m-btn.wrong{ border-color:var(--error); background:#fbeae7; animation:shake .3s; }
+  .m-btn.locked{ border-color:var(--correct); background:#e2f4ef; color:#155c50; opacity:0.8; cursor:default; }
+  @keyframes shake{ 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  /* quiz */
+  .q-word{ font-size:1.45rem; font-weight:800; color:var(--g-900); text-align:center; margin:10px 0 18px; line-height:1.25; }
+  .q-def{ font-size:1.05rem; line-height:1.5; color:var(--g-900); text-align:center; background:var(--g-100); padding:18px 14px; border-radius:12px; margin:6px 0 16px; font-weight:600; }
+  .timer{ height:8px; background:#e8edf3; border-radius:100px; overflow:hidden; margin-bottom:6px; }
+  .timer > div{ height:100%; background:var(--g-500); width:100%; transition:width .1s linear; }
+  .timer.low > div{ background:var(--error); }
+  .opt{ display:block; width:100%; text-align:left; background:#fff; border:2px solid #dce6f0; border-radius:12px; padding:12px; font-size:0.92rem; margin-bottom:8px; color:var(--ink); line-height:1.35; }
+  .opt.good{ border-color:var(--correct); background:#e2f4ef; color:#155c50; font-weight:700; }
+  .opt.bad{ border-color:var(--error); background:#fbeae7; color:#8a3527; }
+  .opt:disabled{ cursor:default; }
+  .fb{ margin-top:10px; font-size:0.9rem; line-height:1.45; padding:12px; border-radius:10px; background:var(--g-100); color:var(--g-900); }
+  /* results review */
+  .rv{ list-style:none; margin:0; padding:0; }
+  .rv li{ padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:0.88rem; }
+  .rv li.ok{ background:#e2f4ef; color:#155c50; }
+  .rv li.no{ background:#fbeae7; color:#8a3527; }
+  .rv .r1{ display:flex; justify-content:space-between; gap:8px; font-weight:700; }
+  .rv .r2{ font-size:0.8rem; opacity:0.85; margin-top:2px; }
+</style>
+</head>
+<body>
+
+<!-- NAME GATE -->
+<div id="gateOverlay">
+  <div class="gate-card">
+    <h2>Before you start</h2>
+    <p>Enter your name so your teacher can see your results.</p>
+    <input type="text" id="gateNameInput" placeholder="Your full name" autocomplete="off">
+    <div class="err-msg hidden" id="gateError">Please type your name to continue.</div>
+    <div class="gate-label">What do you want to practice?</div>
+    <div class="mode-row">
+      <button type="button" class="mode-btn sel" data-mode="all">Mixed (45)</button>
+      <button type="button" class="mode-btn" data-mode="col">Collocations (20)</button>
+      <button type="button" class="mode-btn" data-mode="idi">Idioms (25)</button>
+    </div>
+    <button class="btn-primary" id="gateStartBtn" style="margin-top:4px;">Start</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+
+    <div id="screenExercise">
+      <span class="eyebrow">Success Vocabulary · Matching</span>
+      <h1>Match the Expressions</h1>
+      <p class="sub">Tap an expression, then tap its meaning. Matched pairs turn green. Try to match all 10 with no mistakes!</p>
+      <div class="hud"><span id="hudMatched">Matched 0/10</span><span id="hudMistakes">Mistakes: 0</span></div>
+      <div class="match-grid"><div class="m-col" id="colL"></div><div class="m-col" id="colR"></div></div>
+    </div>
+
+    <div id="screenResults" class="hidden">
+      <span class="eyebrow">Results</span>
+      <h1 id="resultsHeading">Nice work!</h1>
+      <p class="sub" id="resultsSub"></p>
+      <div class="score-circle">
+        <div class="big" id="scoreBig">0/10</div>
+        <div class="small">Correct</div>
+      </div>
+      <div class="cloud-divider">Answer Review</div>
+      <ul class="rv" id="reviewList"></ul>
+      <button class="btn-primary" id="againBtn">Play again</button>
+      <button class="btn-secondary" id="copyBtn">📋 Copy my results</button>
+      <div class="status-msg" id="submitStatus"></div>
+    </div>
+
+  </div>
+  <footer class="credit">Success &amp; Self-Development Vocabulary · Practice · B1 American English</footer>
+</div>
+
+<!-- Hidden iframe target so the Google Form submits silently -->
+<iframe name="hiddenSubmitFrame" style="display:none;"></iframe>
+
+<!-- Hidden Google Form, submitted programmatically -->
+<form id="gForm"
+  action="https://docs.google.com/forms/d/e/1FAIpQLSfxxPg7zRfSFLqHI5UkGjLhzfg7b7cA4FUdgAHXLO6a00qy8w/formResponse"
+  method="POST" target="hiddenSubmitFrame" style="display:none;">
+  <input type="text" name="entry.1106597571" id="fName">
+  <input type="text" name="entry.26189871" id="fExercise">
+  <input type="text" name="entry.291802639" id="fScore">
+  <input type="text" name="entry.1164298030" id="fTotal">
+  <input type="text" name="entry.818625323" id="fMistakes">
+</form>
+
+<script>
+(function(){
+  const ITEMS = [{"t": "achieve a goal", "d": "to succeed in reaching something you worked for", "e": "She worked for years to achieve her goal of opening a bakery.", "k": "c", "g": 0}, {"t": "accomplish a task", "d": "to finish something successfully", "e": "He accomplished the task ahead of schedule.", "k": "c", "g": 0}, {"t": "reach your potential", "d": "to become as good as you are able to be", "e": "With the right coach, she finally reached her potential.", "k": "c", "g": 0}, {"t": "make progress", "d": "to move forward or improve", "e": "I'm making progress on my English every week.", "k": "c", "g": 1}, {"t": "overcome an obstacle", "d": "to successfully deal with a problem", "e": "They overcame every obstacle to finish the marathon.", "k": "c", "g": 2}, {"t": "build confidence", "d": "to slowly become more sure of yourself", "e": "Public speaking classes helped him build confidence.", "k": "c", "g": 3}, {"t": "set a goal", "d": "to decide what you want to achieve", "e": "At the start of the year, I set a goal to save more money.", "k": "c", "g": 4}, {"t": "take initiative", "d": "to act without being told what to do", "e": "She took initiative and fixed the problem herself.", "k": "c", "g": 5}, {"t": "develop a skill", "d": "to improve an ability over time", "e": "He's developing his cooking skills this summer.", "k": "c", "g": 1}, {"t": "work hard", "d": "to put a lot of effort into something", "e": "You need to work hard if you want to pass the exam.", "k": "c", "g": 6}, {"t": "stay motivated", "d": "to keep your desire to succeed strong", "e": "It's hard to stay motivated when you're tired.", "k": "c", "g": 7}, {"t": "face a challenge", "d": "to deal with something difficult", "e": "Every new job comes with challenges to face.", "k": "c", "g": 2}, {"t": "learn from mistakes", "d": "to understand what went wrong and improve", "e": "Good leaders learn from their mistakes.", "k": "c", "g": 8}, {"t": "push yourself", "d": "to make yourself try harder", "e": "She pushed herself to finish the race.", "k": "c", "g": 6}, {"t": "step out of your comfort zone", "d": "to try something unfamiliar or a little scary", "e": "Moving to a new country pushed him out of his comfort zone.", "k": "c", "g": 9}, {"t": "gain experience", "d": "to get practical knowledge over time", "e": "This internship helped her gain valuable experience.", "k": "c", "g": 1}, {"t": "improve yourself", "d": "to work on becoming a better version of you", "e": "Reading every day is a simple way to improve yourself.", "k": "c", "g": 1}, {"t": "follow your dreams", "d": "to do what you truly want in life", "e": "He quit his job to follow his dream of becoming a chef.", "k": "c", "g": 10}, {"t": "never give up", "d": "to keep trying no matter what happens", "e": "No matter how hard it gets, never give up.", "k": "c", "g": 7}, {"t": "keep trying", "d": "to continue making an effort", "e": "Even after failing twice, she kept trying.", "k": "c", "g": 7}, {"t": "hit the ground running", "d": "to start something with a lot of energy and speed", "e": "The new manager hit the ground running on her first day.", "k": "i", "g": 11}, {"t": "climb the ladder", "d": "to move up in your career, step by step", "e": "He's been climbing the corporate ladder for ten years.", "k": "i", "g": 12}, {"t": "learn the ropes", "d": "to learn how to do a new job", "e": "It takes a few weeks to learn the ropes at a new company.", "k": "i", "g": 11}, {"t": "turn over a new leaf", "d": "to start behaving in a better way", "e": "After the accident, he turned over a new leaf and started exercising.", "k": "i", "g": 14}, {"t": "bite the bullet", "d": "to force yourself to do something difficult", "e": "I finally bit the bullet and asked for a raise.", "k": "i", "g": 15}, {"t": "go the extra mile", "d": "to do more than what is expected", "e": "She always goes the extra mile for her customers.", "k": "i", "g": 6}, {"t": "rise to the occasion", "d": "to perform well in a difficult situation", "e": "When the team needed him most, he rose to the occasion.", "k": "i", "g": 16}, {"t": "keep your eyes on the prize", "d": "to stay focused on your main goal", "e": "Even with distractions, keep your eyes on the prize.", "k": "i", "g": 17}, {"t": "practice makes perfect", "d": "the more you practice, the better you get", "e": "Don't worry about mistakes — practice makes perfect.", "k": "i", "g": 18}, {"t": "the sky's the limit", "d": "there is no limit to what you can achieve", "e": "With her talent, the sky's the limit.", "k": "i", "g": 10}, {"t": "in the driver's seat", "d": "to be in control of a situation", "e": "After the promotion, she was finally in the driver's seat.", "k": "i", "g": 13}, {"t": "hard work pays off", "d": "effort eventually leads to good results", "e": "All those late nights studying — hard work really pays off.", "k": "i", "g": 19}, {"t": "no pain, no gain", "d": "you must struggle in order to succeed", "e": "Training every day is tough, but no pain, no gain.", "k": "i", "g": 19}, {"t": "one step at a time", "d": "to do something slowly and carefully, without rushing", "e": "Don't stress about the whole project — take it one step at a time.", "k": "i", "g": 18}, {"t": "burn the midnight oil", "d": "to work late into the night", "e": "She burned the midnight oil to finish her thesis.", "k": "i", "g": 6}, {"t": "get back on your feet", "d": "to recover after a difficult time", "e": "It took him a year to get back on his feet after losing his job.", "k": "i", "g": 20}, {"t": "a work in progress", "d": "something that is still improving or developing", "e": "My English is still a work in progress.", "k": "i", "g": 21}, {"t": "find your feet", "d": "to become comfortable in a new situation", "e": "It took a month to find her feet in the new city.", "k": "i", "g": 11}, {"t": "put your best foot forward", "d": "to make the best possible impression", "e": "Put your best foot forward at the interview tomorrow.", "k": "i", "g": 11}, {"t": "see the light at the end of the tunnel", "d": "to sense that a hard situation is finally ending", "e": "After months of hard work, I can finally see the light at the end of the tunnel.", "k": "i", "g": 20}, {"t": "against all odds", "d": "despite very low chances of success", "e": "Against all odds, she finished the degree while raising two kids.", "k": "i", "g": 22}, {"t": "slow and steady wins the race", "d": "being patient and consistent leads to success", "e": "Don't rush your progress — slow and steady wins the race.", "k": "i", "g": 18}, {"t": "give it your all", "d": "to try as hard as you possibly can", "e": "Whatever you do, give it your all.", "k": "i", "g": 6}, {"t": "come out of your shell", "d": "to become more confident and social", "e": "After joining the club, he really came out of his shell.", "k": "i", "g": 3}, {"t": "reach for the stars", "d": "to aim very high in life", "e": "Her parents always told her to reach for the stars.", "k": "i", "g": 10}];
+  const TITLE = "Matching";
+  const MODES = {
+    all:{label:"Mixed",        f:()=>true},
+    col:{label:"Collocations", f:i=>i.k==='c'},
+    idi:{label:"Idioms",       f:i=>i.k==='i'}
+  };
+  let studentName = "", mode = "all", lastResult = {score:"", mistakes:[]};
+  const $ = id => document.getElementById(id);
+
+  function shuffle(a){
+    a = a.slice();
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  const poolFor = () => ITEMS.filter(MODES[mode].f);
+  const exName  = () => "Success " + TITLE + " - " + MODES[mode].label;
+
+  // n items, each from a different meaning-cluster
+  function sampleDistinctClusters(pool, n){
+    const seen = new Set(), out = [];
+    for(const it of shuffle(pool)){
+      if(!seen.has(it.g)){ seen.add(it.g); out.push(it); }
+      if(out.length === n) break;
+    }
+    return out;
+  }
+  // wrong answers that cannot be confused with the right one (different clusters)
+  function pickDistractors(pool, answer, n){
+    const seen = new Set([answer.g]), out = [];
+    for(const it of shuffle(pool)){
+      if(!seen.has(it.g)){ seen.add(it.g); out.push(it); }
+      if(out.length === n) break;
+    }
+    return out;
+  }
+
+  // ---------- finish: results screen + silent submission ----------
+  function finish(score, total, rows, mistakes){
+    $('screenExercise').classList.add('hidden');
+    $('screenResults').classList.remove('hidden');
+    $('scoreBig').textContent = score + "/" + total;
+    const ratio = score / total, h = $('resultsHeading'), s = $('resultsSub');
+    if(ratio === 1){ h.textContent = "Perfect score, " + studentName + "!"; s.textContent = "You got every one right. Great job!"; }
+    else if(ratio >= 0.7){ h.textContent = "Nice work, " + studentName + "!"; s.textContent = "You're doing well. Check the review below."; }
+    else { h.textContent = "Good try, " + studentName + "!"; s.textContent = "Look at the ones you missed, then play again."; }
+
+    const list = $('reviewList'); list.innerHTML = "";
+    rows.forEach((r, i) => {
+      const li = document.createElement('li'); li.className = r.ok ? 'ok' : 'no';
+      const r1 = document.createElement('div'); r1.className = 'r1';
+      const a = document.createElement('span'); a.textContent = (i+1) + ". " + r.term;
+      const b = document.createElement('span'); b.textContent = r.ok ? "\u2713" : "\u2717 " + (r.note || "");
+      r1.appendChild(a); r1.appendChild(b);
+      const r2 = document.createElement('div'); r2.className = 'r2'; r2.textContent = r.def;
+      li.appendChild(r1); li.appendChild(r2); list.appendChild(li);
+    });
+
+    lastResult = {score: score + "/" + total, mistakes: mistakes};
+    submitResults(score, total, mistakes);
+    window.scrollTo(0, 0);
+  }
+
+  // ---- Submit to Google Form (silent, via hidden iframe + form POST) ----
+  function submitResults(score, total, mistakes){
+    $('fName').value = studentName;
+    $('fExercise').value = exName();
+    $('fScore').value = score;
+    $('fTotal').value = total;
+    $('fMistakes').value = mistakes.length ? mistakes.join("; ") : "None";
+    const statusEl = $('submitStatus');
+    statusEl.className = "status-msg"; statusEl.textContent = "Sending your results to your teacher\u2026";
+    try{
+      $('gForm').submit();
+      setTimeout(()=>{ statusEl.textContent = "\u2713 Results sent to your teacher."; statusEl.classList.add('ok-status'); }, 900);
+    } catch(e){
+      statusEl.textContent = "Results couldn't be sent automatically. Please use \"Copy my results\" and send them manually.";
+    }
+  }
+
+  // ---- Copy results backup button ----
+  $('copyBtn').addEventListener('click', ()=>{
+    const text = "Name: " + studentName +
+      "\nExercise: " + exName() +
+      "\nScore: " + lastResult.score +
+      "\nMistakes: " + (lastResult.mistakes.length ? lastResult.mistakes.join(", ") : "None");
+    const btn = $('copyBtn'), original = "\uD83D\uDCCB Copy my results";
+    const done = ok => { btn.textContent = ok ? "\u2713 Copied!" : "Copy failed \u2014 select manually"; setTimeout(()=>{ btn.textContent = original; }, 1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>done(true)).catch(()=>fallbackCopy(text, done));
+    } else { fallbackCopy(text, done); }
+  });
+  function fallbackCopy(text, done){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done(ok);
+  }
+
+  // ---------- exercise-specific code ----------
+
+  let R = null;
+  function hud(){
+    $('hudMatched').textContent = "Matched " + R.matched + "/" + R.picks.length;
+    $('hudMistakes').textContent = "Mistakes: " + R.mistakes;
+  }
+  function mk(p, side){
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'm-btn ' + (side === 'L' ? 'term' : 'def');
+    b.textContent = side === 'L' ? p.it.t : p.it.d;
+    b.dataset.id = p.id; b.dataset.side = side;
+    b.addEventListener('click', () => tap(b, side, p.id));
+    return b;
+  }
+  function startRound(){
+    const picks = sampleDistinctClusters(poolFor(), 10).map((it, i) => ({it: it, id: i, missed: false}));
+    R = {picks: picks, selL: null, selR: null, busy: false, matched: 0, mistakes: 0};
+    const L = $('colL'), Rr = $('colR'); L.innerHTML = ''; Rr.innerHTML = '';
+    shuffle(picks).forEach(p => L.appendChild(mk(p, 'L')));
+    shuffle(picks).forEach(p => Rr.appendChild(mk(p, 'R')));
+    hud();
+  }
+  function tap(b, side, id){
+    if(R.busy || b.classList.contains('locked')) return;
+    const key = side === 'L' ? 'selL' : 'selR';
+    const prev = document.querySelector('.m-btn.sel[data-side="' + side + '"]');
+    if(prev) prev.classList.remove('sel');
+    if(R[key] === id){ R[key] = null; return; }
+    R[key] = id; b.classList.add('sel');
+    if(R.selL !== null && R.selR !== null) resolve();
+  }
+  function resolve(){
+    const l = R.selL, r = R.selR;
+    const bl = document.querySelector('.m-btn.sel[data-side="L"]');
+    const br = document.querySelector('.m-btn.sel[data-side="R"]');
+    if(l === r){
+      bl.classList.remove('sel'); br.classList.remove('sel');
+      bl.classList.add('locked'); br.classList.add('locked');
+      R.selL = R.selR = null; R.matched++; hud();
+      if(R.matched === R.picks.length) setTimeout(done, 600);
+    } else {
+      R.picks[l].missed = true; R.mistakes++; R.busy = true; hud();
+      bl.classList.add('wrong'); br.classList.add('wrong');
+      setTimeout(() => {
+        bl.classList.remove('sel', 'wrong'); br.classList.remove('sel', 'wrong');
+        R.selL = R.selR = null; R.busy = false;
+      }, 650);
+    }
+  }
+  function done(){
+    const rows = R.picks.map(p => ({ok: !p.missed, term: p.it.t, def: p.it.d, note: "needed another try"}));
+    const score = R.picks.filter(p => !p.missed).length;
+    const mistakes = R.picks.filter(p => p.missed).map(p => p.it.t);
+    finish(score, R.picks.length, rows, mistakes);
+  }
+
+
+  // ---------- name gate + play again ----------
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); mode = b.getAttribute('data-mode');
+  }));
+  function startFromGate(){
+    const val = $('gateNameInput').value.trim(), err = $('gateError');
+    if(!val){ err.classList.remove('hidden'); return; }
+    err.classList.add('hidden');
+    studentName = val;
+    $('gateOverlay').style.display = 'none';
+    startRound();
+  }
+  $('gateStartBtn').addEventListener('click', startFromGate);
+  $('gateNameInput').addEventListener('keydown', e => { if(e.key === 'Enter') startFromGate(); });
+  $('againBtn').addEventListener('click', () => {
+    $('screenResults').classList.add('hidden');
+    $('screenExercise').classList.remove('hidden');
+    window.scrollTo(0, 0);
+    startRound();
+  });
+})();
+</script>
+</body>
+</html>
