@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoHaMaD English · Exercise Hub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --deep:      #2B1B2E;
+    --rose:      #C45C6A;
+    --plum:      #6B3E5E;
+    --blush:     #F2DCDC;
+    --cream:     #F8F4F1;
+    --white:     #FFFFFF;
+    --mist:      #EDE4E9;
+    --muted:     #8B7080;
+    --green:     #3A7D5E;
+    --green-bg:  #E8F5EF;
+    --pink-bg:   #FDF0F1;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--deep);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--deep);
+    padding: 40px 24px 32px;
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
+    text-transform: uppercase; color: #9a8898; margin-bottom: 10px;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 7vw, 44px);
+    color: #fff; line-height: 1.1;
+  }
+  header h1 em { font-style: italic; color: var(--blush); }
+  header p {
+    margin-top: 12px; font-size: 14px; color: #9a8898; line-height: 1.6;
+    max-width: 400px; margin-left: auto; margin-right: auto;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 44px 20px 72px;
+  }
+
+  /* ── TOPIC SECTION ── */
+  .topic { margin-bottom: 52px; }
+
+  .topic-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px; padding-bottom: 16px;
+    border-bottom: 2px solid var(--mist);
+  }
+  .topic-icon { font-size: 24px; }
+  .topic-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 21px; color: var(--deep);
+  }
+  .topic-count {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase;
+  }
+
+  /* ── CARDS ── */
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+
+  .card {
+    background: var(--white);
+    border-radius: 14px; padding: 15px 18px;
+    border: 1.5px solid var(--mist);
+    display: flex; align-items: center; gap: 14px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .card:hover {
+    border-color: #c9b0c2;
+    box-shadow: 0 2px 14px rgba(107,62,94,0.09);
+  }
+
+  .card-info { flex: 1; min-width: 0; }
+  .card-title {
+    font-size: 14.5px; font-weight: 600; color: var(--deep);
+  }
+  .card-sub {
+    font-size: 12px; color: var(--muted); margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .badge {
+    display: inline-block; margin-top: 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 3px 9px; border-radius: 10px;
+  }
+  .badge-gap  { background: var(--green-bg); color: var(--green); }
+  .badge-conv { background: var(--pink-bg);  color: var(--rose); }
+  .badge-dlg  { background: var(--blush);    color: var(--plum); }
+  .badge-match { background: #E6EEF8; color: #2F5C99; }
+  .badge-quiz  { background: #FFF1DC; color: #B06A12; }
+  .badge-def   { background: #EDE8F7; color: #5B3F9C; }
+
+  /* ── BUTTONS ── */
+  .card-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+  .btn-open {
+    padding: 9px 13px; border-radius: 9px;
+    border: 1.5px solid var(--mist); background: transparent;
+    color: var(--plum); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    text-decoration: none; display: flex; align-items: center;
+    transition: border-color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-open:hover { border-color: var(--plum); background: #f9f3f7; }
+
+  .btn-copy {
+    padding: 9px 15px; border-radius: 9px; border: none;
+    background: var(--rose); color: #fff;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-copy:hover  { background: var(--plum); }
+  .btn-copy:active { transform: scale(0.96); }
+  .btn-copy.copied { background: var(--green); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(70px);
+    background: var(--deep); color: #fff;
+    padding: 11px 24px; border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    opacity: 0; pointer-events: none; z-index: 999;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* ── NOTE ── */
+  .note {
+    margin-top: 14px; padding: 14px 18px;
+    background: #FFF9EC; border: 1.5px solid #F0E0A8;
+    border-radius: 12px; font-size: 13px;
+    color: #7A5C1E; line-height: 1.65;
+  }
+  .note strong { font-weight: 700; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 500px) {
+    .card { flex-wrap: wrap; }
+    .card-sub { white-space: normal; }
+    .card-actions { width: 100%; justify-content: flex-end; }
+    .topic-count { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Teacher Dashboard</div>
+  <h1><em>Exercise</em> Hub</h1>
+  <p>Open any exercise to preview it, or copy its link to send directly to your students.</p>
+</header>
+
+<main>
+
+  <!-- ── RELATIONSHIPS ── -->
+  <section class="topic">
+    <div class="topic-header">
+      <span class="topic-icon">💘</span>
+      <span class="topic-title">Love & Relationships · B1</span>
+      <span class="topic-count">10 exercises</span>
+    </div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 1 · Attraction & First Steps</div>
+          <div class="card-sub">6 blanks · like him, a crush on, fell for, hit it off…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group1-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group1-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 1 · Complete the Dialogue — Zoe &amp; Priya</div>
+          <div class="card-sub">6 blanks · like, have a crush on, into, ask him out, hit it off, fall for…</div>
+          <span class="badge badge-dlg">Dialogue</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group1-complete-dialogue.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group1-complete-dialogue.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 2 · Dating & Being a Couple</div>
+          <div class="card-sub">11 blanks · dating, fell in love, chemistry, getting serious…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group2-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group2-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 2 · Complete the Dialogue — Chloe &amp; Emma</div>
+          <div class="card-sub">11 blanks · dating, seeing, chemistry, made it official, in love…</div>
+          <span class="badge badge-dlg">Dialogue</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group2-complete-dialogue.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group2-complete-dialogue.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 3 · Feelings & Commitment</div>
+          <div class="card-sub">13 blanks · head over heels, popped the question, tied the knot…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group3-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group3-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 3 · Complete the Dialogue — Nina &amp; Alex</div>
+          <div class="card-sub">13 blanks · crazy about, head over heels, popped the question, tied the knot…</div>
+          <span class="badge badge-dlg">Dialogue</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group3-complete-dialogue.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group3-complete-dialogue.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 4 · Problems & Breakups</div>
+          <div class="card-sub">10 blanks · on the rocks, drifted apart, broke up, cold shoulder…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group4-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group4-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 4 · Complete the Dialogue — Liam &amp; Grace</div>
+          <div class="card-sub">10 blanks · a fight, drifted apart, broke up, on the rocks, dumped…</div>
+          <span class="badge badge-dlg">Dialogue</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group4-complete-dialogue.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group4-complete-dialogue.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 5 · Healing & Moving On</div>
+          <div class="card-sub">6 blanks · get over, rebound, work things out, moving on…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group5-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group5-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 5 · Complete the Dialogue — Dev &amp; Nora</div>
+          <div class="card-sub">6 blanks · get over, moving on, rebound, made up, get back together…</div>
+          <span class="badge badge-dlg">Dialogue</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Relationship-group5-complete-dialogue.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Relationship-group5-complete-dialogue.html', this)">Copy link</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── MONEY ── -->
+  <section class="topic">
+    <div class="topic-header">
+      <span class="topic-icon">💰</span>
+      <span class="topic-title">Money & Finance · B1</span>
+      <span class="topic-count">7 exercises</span>
+    </div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 1 · Earning Money</div>
+          <div class="card-sub">7 blanks · earn, salary, wages, income, passive income…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Money-group1-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Money-group1-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 2 · Spending Money</div>
+          <div class="card-sub">8 blanks · spend, expense, expenditure, bill, fee, afford…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Money-group2-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Money-group2-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 3 · Saving & Managing</div>
+          <div class="card-sub">8 blanks · save up, frugal, tight-fisted, budget, funds…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Money-group3-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Money-group3-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 4 · Debt & Credit</div>
+          <div class="card-sub">10 blanks · debt, borrow, lend, pay off, mortgage, credit…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Money-group4-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Money-group4-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 5 · Transactions</div>
+          <div class="card-sub">10 blanks · make a payment, withdraw, get a refund, charge…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Money-group5-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Money-group5-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 6 · Collocations</div>
+          <div class="card-sub">8 blanks · make, earn, spend, save up, pay, run up, cut, invest</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Money-group6-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Money-group6-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 7 · Idioms & Expressions</div>
+          <div class="card-sub">10 blanks · break the bank, cost an arm and a leg, go Dutch…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Money-group7-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Money-group7-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── FITNESS ── -->
+  <section class="topic">
+    <div class="topic-header">
+      <span class="topic-icon">💪</span>
+      <span class="topic-title">Fitness Vocabulary · B1</span>
+      <span class="topic-count">5 exercises</span>
+    </div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 1 · General Fitness</div>
+          <div class="card-sub">15 blanks · work out, get in shape, warm up, burn calories…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Fitness-group1-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Fitness-group1-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 2 · At the Gym</div>
+          <div class="card-sub">14 blanks · hit the gym, lift weights, reps, sets, sore…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Fitness-group2-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Fitness-group2-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 3 · Running & Walking</div>
+          <div class="card-sub">12 blanks · go for a run, sprint, hit a wall, a personal best…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Fitness-group3-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Fitness-group3-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 4 · Yoga & Stretching</div>
+          <div class="card-sub">7 blanks · a yoga mat, flexibility, downward dog, find your balance…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Fitness-group4-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Fitness-group4-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 5 · Idioms & Motivation</div>
+          <div class="card-sub">6 blanks · no pain no gain, push yourself, stick with it…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Fitness-group5-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Fitness-group5-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── WEATHER ── -->
+  <section class="topic">
+    <div class="topic-header">
+      <span class="topic-icon">🌦️</span>
+      <span class="topic-title">Weather · B1</span>
+      <span class="topic-count">6 exercises</span>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 1 · Weather Types</div>
+          <div class="card-sub">10 blanks · sunny, overcast, windy, foggy, thunderstorm, breeze…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Weather-group1-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Weather-group1-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 2 · Temperature & Feeling</div>
+          <div class="card-sub">7 blanks · freezing, chilly, mild, scorching, temperature, lightning, forecast</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Weather-group2-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Weather-group2-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 3 · Collocations</div>
+          <div class="card-sub">7 blanks · it's pouring, heavy/light rain, clear skies, heat wave, cold front, below freezing</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Weather-group3-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Weather-group3-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 4 · Forecast Language</div>
+          <div class="card-sub">7 blanks · partly cloudy, chance of rain, a high/low of, feels like, scattered showers…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Weather-group4-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Weather-group4-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 5 · Weather Idioms</div>
+          <div class="card-sub">8 blanks · under the weather, raining cats and dogs, snowed under, on cloud nine…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Weather-group5-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Weather-group5-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 6 · Useful Expressions</div>
+          <div class="card-sub">6 blanks · dialogue format · Bundle up!, Dress in layers, Take a rain check…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Weather-group6-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Weather-group6-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SUCCESS & SELF-DEVELOPMENT ── -->
+  <section class="topic">
+    <div class="topic-header">
+      <span class="topic-icon">🏆</span>
+      <span class="topic-title">Success & Self-Development · B1</span>
+      <span class="topic-count">8 exercises</span>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 1 · Maria's New Beginning</div>
+          <div class="card-sub">10 blanks · story · set a goal, work hard, take initiative, overcome an obstacle…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-group1-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-group1-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 2 · Daniel's First Marathon</div>
+          <div class="card-sub">10 blanks · story · step out of your comfort zone, push yourself, stay motivated, never give up…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-group2-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-group2-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 3 · Priya's First Job (Idioms)</div>
+          <div class="card-sub">10 blanks · story · hit the ground running, learn the ropes, bite the bullet, the sky's the limit…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-group3-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-group3-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 4 · Carlos Starts Over (Idioms)</div>
+          <div class="card-sub">10 blanks · story · in the driver's seat, burn the midnight oil, hard work pays off…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-group4-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-group4-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Group 5 · Mei's Singing Dream (Idioms)</div>
+          <div class="card-sub">5 blanks · story · against all odds, give it your all, reach for the stars…</div>
+          <span class="badge badge-gap">Gap-Fill</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-group5-gap-fill.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-group5-gap-fill.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Practice · Match the Expressions</div>
+          <div class="card-sub">10 pairs per round · all 45 expressions · choose Mixed, Collocations or Idioms</div>
+          <span class="badge badge-match">Matching</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-matching.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-matching.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Practice · Speed Quiz</div>
+          <div class="card-sub">10 questions · 10 seconds each · choose Mixed, Collocations or Idioms</div>
+          <span class="badge badge-quiz">Speed Quiz</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-speed-quiz.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-speed-quiz.html', this)">Copy link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">Practice · Definition Guesser</div>
+          <div class="card-sub">10 questions · no timer · example sentences · choose Mixed, Collocations or Idioms</div>
+          <span class="badge badge-def">Definition Guesser</span>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open" href="Success-definition-guesser.html" target="_blank">Open ↗</a>
+          <button class="btn-copy" onclick="copyLink('https://mohamad-english.github.io/Vocabulary/Success-definition-guesser.html', this)">Copy link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast">✓ Link copied!</div>
+
+<script>
+  function copyLink(url, btn) {
+    navigator.clipboard.writeText(url).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 2200);
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    });
+  }
+</script>
+
+</body>
+</html>
+
